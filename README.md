@@ -46,9 +46,3 @@ com a evolução dos critérios de coleta e filtragem.
 Além da visualização dos dados, o projeto foi desenvolvido como uma oportunidade para 
 estudar e aplicar conceitos de web scraping, processamento de dados, GeoJSON, aplicações 
 SPA com React, TypeScript e visualização de informações geográficas em mapas interativos.
-
-O projeto também funciona como uma **Proof of Concept (PoC)** para uma iniciativa mais ampla voltada 
-ao estudo da influência digital no Brasil. Em versões futuras, a proposta é evoluir a coleta 
-e o processamento dos dados, incorporar métricas de relevância, construir ‘rankings’ dinâmicos 
-e explorar análises geográficas e socioeconômicas relacionadas à distribuição de 
-influenciadores e criadores de conteúdo no país.
