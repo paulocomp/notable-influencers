@@ -1,9 +1,12 @@
 import {type RefObject, useEffect} from "react";
-import {Map} from "maplibre-gl";
+import {type GeoJSONSource, Map} from "maplibre-gl";
+
+const influencersPromise = fetch(`${import.meta.env.BASE_URL}/data/influencers.geojson`)
+    .then((res) => res.json());
 
 function handleHover(map: Map) {
     map.on('click', 'labels-influenciadores', (e) => {
-        const url = e.features?.[0].properties?.url;
+        const url = e.features?.[0].properties?.wikipedia_url;
         if (url) window.open(url, '_blank', 'noopener,noreferrer');
     });
 
@@ -20,13 +23,14 @@ function useInfluencerLayers(mapRef: RefObject<Map | null>) {
     useEffect(() => {
         const map = mapRef.current;
         if (!map) return;
+        let cancelled = false;
 
-        const handleMapLoad = () => {
+        const addLayers = () => {
             if (map.getSource('influencers-source')) return;
 
             map.addSource('influencers-source', {
                 type: 'geojson',
-                data: `${import.meta.env.BASE_URL}/data/04_map_data.geojson`,
+                data: `${import.meta.env.BASE_URL}/data/influencers.geojson`,
             });
 
             map.addLayer({
@@ -34,7 +38,8 @@ function useInfluencerLayers(mapRef: RefObject<Map | null>) {
                 type: 'symbol',
                 source: 'influencers-source',
                 layout: {
-                    'text-field': ['get', 'title'],
+                    'text-font': ['Noto Sans Regular'],
+                    'text-field': ['get', 'nome'],
                     'text-size': 12,
                     'text-variable-anchor': [
                         'top',
@@ -58,19 +63,21 @@ function useInfluencerLayers(mapRef: RefObject<Map | null>) {
             });
 
             handleHover(map)
+
+            influencersPromise.then((data) => {
+                if (cancelled) return;
+                map.getSource<GeoJSONSource>('influencers-source')?.setData(data);
+            });
         };
 
-        if (map.loaded()) {
-            handleMapLoad();
-        } else {
-            map.on('load', handleMapLoad);
-        }
+        if (map.isStyleLoaded())
+            addLayers();
+        else
+            map.once('style.load', addLayers);
 
         return () => {
-            if (!mapRef["current"]) {
-                return;
-            }
-            mapRef["current"].off('load', handleMapLoad);
+            cancelled = true;
+            map.off('style.load', addLayers);
         };
     }, [mapRef]);
 }
